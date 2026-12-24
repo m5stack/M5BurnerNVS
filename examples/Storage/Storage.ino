@@ -18,13 +18,14 @@ information: https://docs.m5stack.com/en/core/gray
 M5BurnerNVS burner_nvs;
 TFT_eSprite img = TFT_eSprite(&M5.Lcd);
 
-void setup() {
+void setup()
+{
     M5.begin();
     M5.Power.begin();
     burner_nvs.init();
     burner_nvs.listen();
     img.setColorDepth(8);
-    img.createSprite(320, 240);  //创建一块320x240的画布
+    img.createSprite(320, 240);  // 创建一块320x240的画布
     img.setTextSize(1);
     img.drawString("GET                             SET", 55, 220);
     img.setTextSize(2);
@@ -34,7 +35,8 @@ void setup() {
 
 const char* value = "M5Stack";
 
-void loop() {
+void loop()
+{
     M5.update();
     img.setCursor(0, 100);
     if (M5.BtnA.wasPressed()) {

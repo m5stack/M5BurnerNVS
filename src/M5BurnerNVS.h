@@ -45,14 +45,14 @@ typedef struct {
 } PTASK_CONTEXT;
 
 class M5BurnerNVS {
-   public:
+public:
     void init();
     void listen();
     void end();
     static String get(String key);
     static void set(String key, String val);
 
-   private:
+private:
     int commandMatchState = COMMAND_MATCH_STATE_IDLE;
     bool initialized      = false;
     bool isListening      = false;

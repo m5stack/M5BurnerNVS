@@ -9,7 +9,8 @@
 
 std::vector<String> subscribeKeys;
 
-void M5BurnerNVS::init() {
+void M5BurnerNVS::init()
+{
     Preferences pref;
     if (!pref.begin(BURNER_NVS_NAMESPACE, true)) {
         Serial.println(ERR_NVS_NOT_FOUND);
@@ -23,7 +24,8 @@ void M5BurnerNVS::init() {
     initialized = true;
 }
 
-void M5BurnerNVS::_listen(void* pvParameters) {
+void M5BurnerNVS::_listen(void* pvParameters)
+{
     PTASK_CONTEXT* context = (PTASK_CONTEXT*)pvParameters;
     Preferences pref;
     bool exist = pref.begin(BURNER_NVS_NAMESPACE, true);
@@ -51,37 +53,24 @@ void M5BurnerNVS::_listen(void* pvParameters) {
                     while (true) {
                         int next = Serial.peek();
                         if (next > -1) {
-                            if ((comData + (char)next)
-                                    .endsWith(COMMAND_MATCH_STR_CMD_END)) {
-                                if (comData.startsWith(
-                                        COMMAND_MATCH_STR_LIST)) {
-                                    *context->commandMatchState =
-                                        COMMAND_MATCH_STATE_LIST;
+                            if ((comData + (char)next).endsWith(COMMAND_MATCH_STR_CMD_END)) {
+                                if (comData.startsWith(COMMAND_MATCH_STR_LIST)) {
+                                    *context->commandMatchState = COMMAND_MATCH_STATE_LIST;
                                     break;
-                                } else if (comData.startsWith(
-                                               COMMAND_MATCH_STR_SET)) {
-                                    *context->commandMatchState =
-                                        COMMAND_MATCH_STATE_SET;
+                                } else if (comData.startsWith(COMMAND_MATCH_STR_SET)) {
+                                    *context->commandMatchState = COMMAND_MATCH_STATE_SET;
                                     break;
-                                } else if (comData.startsWith(
-                                               COMMAND_MATCH_STR_GET)) {
-                                    *context->commandMatchState =
-                                        COMMAND_MATCH_STATE_GET;
+                                } else if (comData.startsWith(COMMAND_MATCH_STR_GET)) {
+                                    *context->commandMatchState = COMMAND_MATCH_STATE_GET;
                                     break;
-                                } else if (comData.startsWith(
-                                               COMMAND_MATCH_STR_INIT)) {
-                                    *context->commandMatchState =
-                                        COMMAND_MATCH_STATE_INIT;
+                                } else if (comData.startsWith(COMMAND_MATCH_STR_INIT)) {
+                                    *context->commandMatchState = COMMAND_MATCH_STATE_INIT;
                                     break;
-                                } else if (comData.startsWith(
-                                               COMMAND_MATCH_STR_SUB)) {
-                                    *context->commandMatchState =
-                                        COMMAND_MATCH_STATE_SUB;
+                                } else if (comData.startsWith(COMMAND_MATCH_STR_SUB)) {
+                                    *context->commandMatchState = COMMAND_MATCH_STATE_SUB;
                                     break;
-                                } else if (comData.startsWith(
-                                               COMMAND_MATCH_STR_UNSUB)) {
-                                    *context->commandMatchState =
-                                        COMMAND_MATCH_STATE_UNSUB;
+                                } else if (comData.startsWith(COMMAND_MATCH_STR_UNSUB)) {
+                                    *context->commandMatchState = COMMAND_MATCH_STATE_UNSUB;
                                     break;
                                 } else {
                                     Serial.read();
@@ -217,7 +206,8 @@ void M5BurnerNVS::_listen(void* pvParameters) {
     }
 }
 
-void M5BurnerNVS::listen() {
+void M5BurnerNVS::listen()
+{
     if (!initialized) return;
 
     if (isListening) return;
@@ -225,26 +215,26 @@ void M5BurnerNVS::listen() {
     Serial.flush();
     isListening                       = true;
     static PTASK_CONTEXT pTaskContext = {
-        .commandMatchState = &commandMatchState,
-        .isListening       = &isListening,
-        .isConnected       = &isConnected};
-    xTaskCreatePinnedToCore(_listen, "listen", 2048, &pTaskContext, 12, NULL,
-                            0);
+        .commandMatchState = &commandMatchState, .isListening = &isListening, .isConnected = &isConnected};
+    xTaskCreatePinnedToCore(_listen, "listen", 2048, &pTaskContext, 12, NULL, 0);
 }
 
-void M5BurnerNVS::end() {
+void M5BurnerNVS::end()
+{
     if (!isListening) return;
     isListening = false;
     isConnected = false;
 }
 
-String M5BurnerNVS::get(String key) {
+String M5BurnerNVS::get(String key)
+{
     Preferences pref;
     pref.begin(BURNER_NVS_NAMESPACE, true);
     return pref.getString(key.c_str(), "");
 }
 
-void M5BurnerNVS::set(String key, String val) {
+void M5BurnerNVS::set(String key, String val)
+{
     Preferences pref;
     pref.begin(BURNER_NVS_NAMESPACE, false);
     pref.putString(key.c_str(), val.c_str());
@@ -261,8 +251,7 @@ void M5BurnerNVS::set(String key, String val) {
         keys = keys.substring(idx + 1);
     }
     if (!keyExist && keys != key) {
-        pref.putString(BURNER_NVS_KEYS_FIELD,
-                       pref.getString(BURNER_NVS_KEYS_FIELD, "") + "/" + key);
+        pref.putString(BURNER_NVS_KEYS_FIELD, pref.getString(BURNER_NVS_KEYS_FIELD, "") + "/" + key);
     }
 
     for (int i = 0; i < subscribeKeys.size(); i++) {
